@@ -1,4 +1,4 @@
-import { ACCESS_TOKEN_EXPIRES, ACCESS_TOKEN_SECRET } from "../common/constant/app.constant.js";
+import { ACCESS_TOKEN_EXPIRES, ACCESS_TOKEN_SECRET, REFRESH_TOKEN_EXPIRES, REFRESH_TOKEN_SECRET } from "../common/constant/app.constant.js";
 import { BadRequestException } from "../common/helpers/exception.helper.js";
 import userRepository from "../repository/user.repository.js";
 import bcrypt from "bcrypt";
@@ -32,8 +32,15 @@ const authService = {
         // tạo token
         // encode / decode: giải ngược
         const accessToken = jwt.sign({ sub: userExists.id }, ACCESS_TOKEN_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRES });
+        const refreshToken = jwt.sign({ sub: userExists.id }, REFRESH_TOKEN_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRES });
 
-        return accessToken;
+        return { accessToken, refreshToken };
+    },
+    getInfo: (user) => {
+        return user;
+    },
+    refreshToken: async () => {
+        return "refreshToken";
     },
 };
 

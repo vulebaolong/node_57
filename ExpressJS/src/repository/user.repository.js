@@ -11,6 +11,9 @@ const userRepository = {
             password: password,
         });
     },
+    getUserById: async (userId) => {
+        return await db.orm.public.Users.whereUnique({ id: userId }).first();
+    },
 };
 
 export default userRepository;

@@ -2,11 +2,13 @@ import express from "express";
 import rootRouter from "./src/routers/root.router.js";
 import cors from "cors";
 import { appError } from "./src/common/helpers/app_err.helper.js";
+import { PORT } from "./src/common/constant/app.constant.js";
+import cookieParser from "cookie-parser"
 
 const app = express();
-const port = 8000;
 
 app.use(express.json());
+app.use(cookieParser());
 
 app.use(cors({ origin: ["http://localhost:3000", "https://google.com"], credentials: true }));
 
@@ -14,8 +16,8 @@ app.use("/api", rootRouter);
 
 app.use(appError);
 
-app.listen(port, () => {
-    console.log(`Example app listening on port ${port}`);
+app.listen(PORT, () => {
+    console.log(`Example app listening on port ${PORT}`);
 });
 
 // app.use((req, res, next) => {
