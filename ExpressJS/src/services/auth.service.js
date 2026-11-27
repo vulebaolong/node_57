@@ -1,8 +1,9 @@
-import { ACCESS_TOKEN_EXPIRES, ACCESS_TOKEN_SECRET, REFRESH_TOKEN_EXPIRES, REFRESH_TOKEN_SECRET } from "../common/constant/app.constant.js";
-import { BadRequestException } from "../common/helpers/exception.helper.js";
-import userRepository from "../repository/user.repository.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { ACCESS_TOKEN_SECRET } from "../common/constant/app.constant.js";
+import { BadRequestException, UnAuthorizedException } from "../common/helpers/exception.helper.js";
+import userRepository from "../repository/user.repository.js";
+import tokenService from "./token.service.js";
 
 const authService = {
     register: async ({ fullName, email, password }) => {
@@ -31,16 +32,35 @@ const authService = {
 
         // tạo token
         // encode / decode: giải ngược
-        const accessToken = jwt.sign({ sub: userExists.id }, ACCESS_TOKEN_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRES });
-        const refreshToken = jwt.sign({ sub: userExists.id }, REFRESH_TOKEN_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRES });
+        const accessToken = tokenService.createAccessToken(userExists.id);
+        const refreshToken = tokenService.createRefreshToken(userExists.id);
 
         return { accessToken, refreshToken };
     },
     getInfo: (user) => {
         return user;
     },
-    refreshToken: async () => {
-        return "refreshToken";
+    // chỉ phục vụ cho trường hợp accesToken hết hạn
+    refreshToken: async ({ accessToken, refreshToken }) => {
+        const decodeAccess = tokenService.verifyAccessToken(accessToken, { ignoreExpiration: true });
+        const decodeRefresh = tokenService.verifyRefreshToken(refreshToken);
+
+        if (decodeAccess.sub != decodeRefresh.sub) throw new UnAuthorizedException("access & refresh invalid");
+
+        const userExits = await userRepository.getUserById(decodeAccess.sub);
+        if (!userExits) throw new UnAuthorizedException("User invalid");
+
+        /**
+         Trường hợp 1: chỉ trả accessToken
+            - login lại sẽ phụ thuộc vào thời gian hết hạn của refreshToken
+         Trường hợp 2 rotate: trả cả cặp accessToken + refreshToken
+            - login lại sẽ phụ thuộc vào thời gian ngừng sử dụng
+         */
+
+        const accessTokenNew = tokenService.createAccessToken(userExits.id);
+        const refreshTokenNew = tokenService.createRefreshToken(userExits.id);
+
+        return { accessToken: accessTokenNew, refreshToken: refreshTokenNew };
     },
 };
 

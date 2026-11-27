@@ -4,11 +4,13 @@ import cors from "cors";
 import { appError } from "./src/common/helpers/app_err.helper.js";
 import { PORT } from "./src/common/constant/app.constant.js";
 import cookieParser from "cookie-parser"
+import { logApiMid } from "./src/common/middlewares/log-api.middleware.js";
 
 const app = express();
 
 app.use(express.json());
 app.use(cookieParser());
+app.use(logApiMid)
 
 app.use(cors({ origin: ["http://localhost:3000", "https://google.com"], credentials: true }));
 
