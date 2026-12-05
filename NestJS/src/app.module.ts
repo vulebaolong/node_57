@@ -5,10 +5,13 @@ import { DemoModule } from './modules-api/demo/demo.module.js';
 import { ArticleModule } from './modules-api/article/article.module.js';
 import { RepositoryModule } from './repositories/repository.module.js';
 import { AuthModule } from './modules-api/auth/auth.module.js';
+import { ResponseSucccessInterceptor } from './common/interceptor/response-success.interceptor.js';
+import { LogApiInterceptor } from './common/interceptor/log-api.interceptor.js';
+import { TokenModule } from './modules-system/token/token.module.js';
 
 @Module({
-  imports: [RepositoryModule, DemoModule, ArticleModule, AuthModule],
+  imports: [RepositoryModule, DemoModule, ArticleModule, AuthModule, TokenModule],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, ResponseSucccessInterceptor, LogApiInterceptor],
 })
 export class AppModule {}
