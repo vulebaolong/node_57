@@ -1,25 +1,44 @@
-import { Body, Controller, Post, Res } from '@nestjs/common';
-import { AuthService } from './auth.service.js';
-import { RegisterDto } from './dto/register.dto.js';
-import { LoginDto } from './dto/login.dto.js';
-import type { Response } from 'express';
+import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import ms from 'ms';
 import { REFRESH_TOKEN_EXPIRES } from '../../common/constant/app.constant.js';
+import { Public } from '../../common/decorator/public.decorator.js';
+import { User } from '../../common/decorator/user.decorator.js';
+import type { AuthUser } from '../../common/decorator/user.decorator.js';
+import { AuthService } from './auth.service.js';
+import { LoginDto } from './dto/login.dto.js';
+import { RegisterDto } from './dto/register.dto.js';
 
-type TTokens = { accessToken: string; refreshToken: string };
+export type TTokens = { accessToken: string; refreshToken: string };
 
 @Controller('auth')
 export class AuthController {
      constructor(private readonly authService: AuthService) {}
 
+     @Public()
      @Post('register')
      register(@Body() registerDto: RegisterDto) {
           return this.authService.register(registerDto);
      }
 
+     @Public() // isPublic: true
      @Post('login')
      async login(@Body() loginDto: LoginDto, @Res({ passthrough: true }) res: Response) {
           const tokens = await this.authService.login(loginDto);
+          this._setAuthCookies(res, tokens);
+          return true;
+     }
+
+     @Get('get-info')
+     getInfo(@User() user: AuthUser) {
+          return this.authService.getInfo(user);
+     }
+
+     @Public()
+     @Post('refresh-token')
+     async refreshToken(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+          const { accessToken, refreshToken } = req.cookies;
+          const tokens = await this.authService.refreshToken({ accessToken, refreshToken });
           this._setAuthCookies(res, tokens);
           return true;
      }

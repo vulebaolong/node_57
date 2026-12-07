@@ -4,9 +4,15 @@ import { PORT } from './common/constant/app.constant.js';
 import { ValidationPipe } from '@nestjs/common';
 import { ResponseSucccessInterceptor } from './common/interceptor/response-success.interceptor.js';
 import { LogApiInterceptor } from './common/interceptor/log-api.interceptor.js';
+import { AuthGuard } from './common/guard/auth.guard.js';
+import cookieParser from "cookie-parser"
+import { HttpExceptionFilter } from './common/filter/http-exception.filter.js';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
      const app = await NestFactory.create(AppModule);
+
+     app.use(cookieParser())
 
      app.setGlobalPrefix('api');
 
@@ -20,6 +26,17 @@ async function bootstrap() {
      );
      app.useGlobalInterceptors(app.get(ResponseSucccessInterceptor))
      app.useGlobalInterceptors(app.get(LogApiInterceptor))
+     app.useGlobalGuards(app.get(AuthGuard))
+     app.useGlobalFilters(app.get(HttpExceptionFilter))
+
+
+      const config = new DocumentBuilder()
+          .setTitle('NestJS')
+          .setDescription('NestJS description')
+          .setVersion('1.0')
+          .build();
+     const documentFactory = () => SwaggerModule.createDocument(app, config);
+     SwaggerModule.setup('api', app, documentFactory);
 
      await app.listen(PORT);
 }

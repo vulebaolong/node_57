@@ -14,12 +14,12 @@ export class TokenService {
           return jwt.sign({ sub: userId }, REFRESH_TOKEN_SECRET as any, { expiresIn: REFRESH_TOKEN_EXPIRES } as any);
      }
 
-     verifyAccessToken(accessToken: string, option: VerifyOptions) {
+     verifyAccessToken(accessToken: string, option?: VerifyOptions) {
           if (!accessToken) throw new BadRequestException('Không có accessToken');
           return jwt.verify(accessToken, ACCESS_TOKEN_SECRET as any, option);
      }
 
-     verifyRefreshToken(refreshToken: string, option: VerifyOptions) {
+     verifyRefreshToken(refreshToken: string, option?: VerifyOptions) {
           try {
                if (!refreshToken) throw new BadRequestException('Không có refreshToken');
                return jwt.verify(refreshToken, REFRESH_TOKEN_SECRET as any, option);

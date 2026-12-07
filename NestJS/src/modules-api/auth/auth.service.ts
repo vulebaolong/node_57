@@ -1,9 +1,12 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto.js';
 import { UserRepository } from '../../repositories/user.repository.js';
 import bcrypt from 'bcrypt';
 import { LoginDto } from './dto/login.dto.js';
 import { TokenService } from '../../modules-system/token/token.service.js';
+import { AuthUser } from '../../common/decorator/user.decorator.js';
+import { TTokens } from './auth.controller.js';
+import { JwtPayload } from 'jsonwebtoken';
 
 @Injectable()
 export class AuthService {
@@ -51,5 +54,32 @@ export class AuthService {
           const refreshToken = this.tokenService.createRefreshToken(userExists.id);
 
           return { accessToken, refreshToken };
+     }
+
+     getInfo(user: AuthUser) {
+          delete user.password;
+          return user;
+     }
+
+     async refreshToken({ accessToken, refreshToken }: TTokens) {
+          const decodeAccess = this.tokenService.verifyAccessToken(accessToken, { ignoreExpiration: true }) as JwtPayload;
+          const decodeRefresh = this.tokenService.verifyRefreshToken(refreshToken) as JwtPayload;
+
+          if (decodeAccess.sub != decodeRefresh.sub) throw new UnauthorizedException('access & refresh invalid');
+
+          const userExits = await this.userRepository.getUserById(Number(decodeAccess.sub));
+          if (!userExits) throw new UnauthorizedException('User invalid');
+
+          /**
+         Trường hợp 1: chỉ trả accessToken
+            - login lại sẽ phụ thuộc vào thời gian hết hạn của refreshToken
+         Trường hợp 2 rotate: trả cả cặp accessToken + refreshToken
+            - login lại sẽ phụ thuộc vào thời gian ngừng sử dụng
+         */
+
+          const accessTokenNew = this.tokenService.createAccessToken(userExits.id);
+          const refreshTokenNew = this.tokenService.createRefreshToken(userExits.id);
+
+          return { accessToken: accessTokenNew, refreshToken: refreshTokenNew };
      }
 }
