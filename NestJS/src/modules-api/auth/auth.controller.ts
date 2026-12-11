@@ -8,10 +8,12 @@ import type { AuthUser } from '../../common/decorator/user.decorator.js';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { ApiTags } from '@nestjs/swagger';
 
 export type TTokens = { accessToken: string; refreshToken: string };
 
 @Controller('auth')
+@ApiTags("Auths")
 export class AuthController {
      constructor(private readonly authService: AuthService) {}
 

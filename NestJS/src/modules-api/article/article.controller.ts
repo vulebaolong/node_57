@@ -3,6 +3,7 @@ import { ArticleService } from './article.service.js';
 import { CreateArticleDto } from './dto/create-article.dto.js';
 import { FindAllArticleDto } from './dto/find-all-article.dto.js';
 import { UpdateArticleDto } from './dto/update-article.dto.js';
+import { ApiParam, ApiProperty } from '@nestjs/swagger';
 
 @Controller('article')
 export class ArticleController {
