@@ -22,7 +22,6 @@ export class AuthGuard implements CanActivate {
           const request = context.switchToHttp().getRequest();
 
           const { accessToken } = request.cookies || {};
-          console.log(request.cookies);
           if (!accessToken) throw new UnauthorizedException('Token invalid.');
 
           const decode = this.tokenService.verifyAccessToken(accessToken) as JwtPayload;

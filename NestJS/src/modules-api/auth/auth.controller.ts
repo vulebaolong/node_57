@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import ms from 'ms';
 import { REFRESH_TOKEN_EXPIRES } from '../../common/constant/app.constant.js';
@@ -9,11 +9,12 @@ import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ApiTags } from '@nestjs/swagger';
+import { AuthGuard } from '@nestjs/passport';
 
 export type TTokens = { accessToken: string; refreshToken: string };
 
 @Controller('auth')
-@ApiTags("Auths")
+@ApiTags('Auths')
 export class AuthController {
      constructor(private readonly authService: AuthService) {}
 
@@ -44,6 +45,16 @@ export class AuthController {
           this._setAuthCookies(res, tokens);
           return true;
      }
+
+     @Public()
+     @Get('google')
+     @UseGuards(AuthGuard('google-login'))
+     google() {}
+
+     @Public()
+     @Get('google/redirect')
+     @UseGuards(AuthGuard('google-login'))
+     googleRedirect() {}
 
      _setAuthCookies(res: Response, { accessToken, refreshToken }: TTokens) {
           res.cookie('accessToken', accessToken, { httpOnly: true, path: '/' });
