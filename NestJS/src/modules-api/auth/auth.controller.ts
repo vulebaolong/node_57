@@ -54,7 +54,11 @@ export class AuthController {
      @Public()
      @Get('google/redirect')
      @UseGuards(AuthGuard('google-login'))
-     googleRedirect() {}
+     googleRedirect(@User() user: AuthUser,  @Res({ passthrough: false }) res: Response) {
+          const tokens = this.authService.googleRedirect(user);
+          this._setAuthCookies(res, tokens);
+          res.redirect("http://localhost:3000")
+     }
 
      _setAuthCookies(res: Response, { accessToken, refreshToken }: TTokens) {
           res.cookie('accessToken', accessToken, { httpOnly: true, path: '/' });

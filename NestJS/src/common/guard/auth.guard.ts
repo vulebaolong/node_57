@@ -14,8 +14,7 @@ export class AuthGuard implements CanActivate {
      ) {}
 
      async canActivate(context: ExecutionContext) {
-          console.log('middleware protect ...');
-
+          // console.log('middleware protect ...');
           const isPublic = this.reflector.getAllAndOverride(IS_PUBLIC_KEY, [context.getHandler(), context.getClass()]);
           if (isPublic) return true
 

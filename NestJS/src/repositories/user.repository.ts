@@ -4,7 +4,9 @@ import { db } from '../common/prisma/db.js';
 type TCreateUser = {
      email: string;
      fullName: string;
-     password: string;
+     password?: string;
+     googleId?: string;
+     avatar?: string;
 };
 
 @Injectable()
@@ -18,6 +20,8 @@ export class UserRepository {
                email: input.email,
                fullName: input.fullName,
                password: input.password,
+               avatar: input.avatar,
+               googleId: input.googleId,
           });
      }
 

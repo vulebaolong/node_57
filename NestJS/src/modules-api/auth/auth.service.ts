@@ -82,4 +82,11 @@ export class AuthService {
 
           return { accessToken: accessTokenNew, refreshToken: refreshTokenNew };
      }
+
+     googleRedirect(user: AuthUser) {
+          const accessToken = this.tokenService.createAccessToken(user.id);
+          const refreshToken = this.tokenService.createRefreshToken(user.id);
+
+          return { accessToken, refreshToken };
+     }
 }
