@@ -2,17 +2,20 @@
 // Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
 
 model Users {
-  id         Int                                        @id(map: "user_pkey") @default(autoincrement())
-  email      String(storage: varchar, length: 255)      @unique(map: "user_email_unique")
-  fullName   String(storage: varchar, length: 255)?
-  avatar     String(storage: varchar, length: 255)?
-  password   String(storage: varchar, length: 255)?
-  googleId   String(storage: varchar, length: 255)?
-  totpSecret String?
-  createdAt  DateTime(storage: timestamp, precision: 6) @default(now())
-  updatedAt  DateTime(storage: timestamp, precision: 6) @default(now())
-  articles   Articles[]
-  orders     Orders[]
+  id               Int                                        @id(map: "user_pkey") @default(autoincrement())
+  email            String(storage: varchar, length: 255)      @unique(map: "user_email_unique")
+  fullName         String(storage: varchar, length: 255)?
+  avatar           String(storage: varchar, length: 255)?
+  password         String(storage: varchar, length: 255)?
+  googleId         String(storage: varchar, length: 255)?
+  totpSecret       String?
+  createdAt        DateTime(storage: timestamp, precision: 6) @default(now())
+  updatedAt        DateTime(storage: timestamp, precision: 6) @default(now())
+  articles         Articles[]
+  chatGroupMembers ChatGroupMembers[]
+  chatGroups       ChatGroups[]
+  chatMessages     ChatMessages[]
+  orders           Orders[]
 
   @@map("users")
 }
@@ -29,6 +32,47 @@ model Articles {
   user      Users                                      @relation(fields: [userId], references: [id], map: "articles_userId_fkey", index: false)
 
   @@map("articles")
+}
+
+model ChatGroups {
+  id               Int                                         @id(map: "chat_groups_pkey") @default(autoincrement())
+  name             String(storage: varchar, length: 255)?
+  ownerId          Int?
+  deletedAt        DateTime(storage: timestamp, precision: 6)?
+  createdAt        DateTime(storage: timestamp, precision: 6)  @default(now())
+  updatedAt        DateTime(storage: timestamp, precision: 6)  @default(now())
+  chatGroupMembers ChatGroupMembers[]
+  chatMessages     ChatMessages[]
+  owner            Users?                                      @relation(fields: [ownerId], references: [id], map: "chat_groups_ownerId_fkey", index: false)
+
+  @@map("chat_groups")
+}
+
+model ChatGroupMembers {
+  id          Int                                         @id(map: "chat_group_members_pkey") @default(autoincrement())
+  userId      Int?
+  chatGroupId Int?
+  deletedAt   DateTime(storage: timestamp, precision: 6)?
+  createdAt   DateTime(storage: timestamp, precision: 6)  @default(now())
+  updatedAt   DateTime(storage: timestamp, precision: 6)  @default(now())
+  chatGroup   ChatGroups?                                 @relation(fields: [chatGroupId], references: [id], map: "chat_group_members_chatGroupId_fkey", index: false)
+  user        Users?                                      @relation(fields: [userId], references: [id], map: "chat_group_members_userId_fkey", index: false)
+
+  @@map("chat_group_members")
+}
+
+model ChatMessages {
+  id           Int                                         @id(map: "chat_messages_pkey") @default(autoincrement())
+  chatGroupId  Int
+  userIdSender Int
+  messageText  String?
+  deletedAt    DateTime(storage: timestamp, precision: 6)?
+  createdAt    DateTime(storage: timestamp, precision: 6)  @default(now())
+  updatedAt    DateTime(storage: timestamp, precision: 6)  @default(now())
+  chatGroup    ChatGroups                                  @relation(fields: [chatGroupId], references: [id], map: "chat_messages_chatGroupId_fkey", index: false)
+  users        Users                                       @relation(fields: [userIdSender], references: [id], map: "chat_messages_userIdSender_fkey", index: false)
+
+  @@map("chat_messages")
 }
 
 model Foods {

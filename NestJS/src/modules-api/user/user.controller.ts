@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseInterceptors, UploadedFile, BadRequestException, Query } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
@@ -8,7 +8,9 @@ import { ApiConsumes } from '@nestjs/swagger';
 import { extname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { diskStorage } from 'multer';
-
+import { User } from '../../common/decorator/user.decorator.js';
+import type { AuthUser } from '../../common/decorator/user.decorator.js';
+import { FindAllUserDto } from './dto/find-all-user.dto.js';
 
 const uploadLocalDisk = {
      storage: diskStorage({
@@ -27,17 +29,17 @@ export class UserController {
      @Post('avatar-local')
      @UseInterceptors(FileInterceptor('avatar', uploadLocalDisk))
      @ApiConsumes('multipart/form-data')
-     uploadAvatarLocal(@UploadedFile() file: Express.Multer.File) {
-          console.log({ file });
-          return this.userService.uploadAvatarLocal();
+     uploadAvatarLocal(@UploadedFile() file: Express.Multer.File, @User() user: AuthUser) {
+          if (!file) throw new BadRequestException('Không có file hình');
+          return this.userService.uploadAvatarLocal(file, user);
      }
 
      @Post('avatar-cloud')
      @UseInterceptors(FileInterceptor('avatar'))
      @ApiConsumes('multipart/form-data')
-     uploadAvatarCloud(@UploadedFile() file: any) {
-          console.log({ file });
-          return this.userService.uploadAvatarCloud();
+     uploadAvatarCloud(@UploadedFile() file: Express.Multer.File, @User() user: AuthUser) {
+          if (!file) throw new BadRequestException('Không có file hình');
+          return this.userService.uploadAvatarCloud(file, user);
      }
 
      @Post()
@@ -46,8 +48,8 @@ export class UserController {
      }
 
      @Get()
-     findAll() {
-          return this.userService.findAll();
+     findAll(@Query() findAllUserDto: FindAllUserDto) {
+          return this.userService.findAll(findAllUserDto);
      }
 
      @Get(':id')
