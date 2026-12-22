@@ -15,6 +15,8 @@ export const GOOGLE_CALLBACK_URL = process.env.GOOGLE_CALLBACK_URL;
 export const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY;
 export const CLOUDINARY_SECRET = process.env.CLOUDINARY_SECRET;
 
+export const ORIGIN = { origin: ['http://localhost:3000', 'https://google.com'], credentials: true }
+
 console.log({
      PORT,
      ACCESS_TOKEN_SECRET,

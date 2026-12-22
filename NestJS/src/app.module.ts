@@ -13,11 +13,12 @@ import { HttpExceptionFilter } from './common/filter/http-exception.filter.js';
 import { UserModule } from './modules-api/user/user.module.js';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'node:path';
+import { SocketModule } from './modules-system/socket/socket.module.js';
 
 @Module({
      imports: [
           ServeStaticModule.forRoot({
-            /**
+               /**
             // https://docs.nestjs.com/recipes/serve-static
             rootPath: folder của source
               - process.cwd(): NesstJS
@@ -34,6 +35,7 @@ import { join } from 'node:path';
           AuthModule,
           TokenModule,
           UserModule,
+          SocketModule,
      ],
      controllers: [AppController],
      providers: [AppService, ResponseSucccessInterceptor, LogApiInterceptor, AuthGuard, HttpExceptionFilter],

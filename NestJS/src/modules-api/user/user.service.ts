@@ -87,8 +87,8 @@ export class UserService {
           };
      }
 
-     findOne(id: number) {
-          return `This action returns a #${id} user`;
+     async findOne(id: number) {
+          return await this.userRepository.getUserById(id);
      }
 
      update(id: number, updateUserDto: UpdateUserDto) {

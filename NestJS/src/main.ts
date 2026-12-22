@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { PORT } from './common/constant/app.constant.js';
+import { ORIGIN, PORT } from './common/constant/app.constant.js';
 import { ValidationPipe } from '@nestjs/common';
 import { ResponseSucccessInterceptor } from './common/interceptor/response-success.interceptor.js';
 import { LogApiInterceptor } from './common/interceptor/log-api.interceptor.js';
@@ -12,7 +12,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 async function bootstrap() {
      const app = await NestFactory.create(AppModule);
 
-     app.enableCors({ origin: ['http://localhost:3000', 'https://google.com'], credentials: true });
+     app.enableCors(ORIGIN);
 
      app.use(cookieParser());
 
