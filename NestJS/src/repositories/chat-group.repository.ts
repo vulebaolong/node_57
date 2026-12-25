@@ -42,4 +42,50 @@ export class ChatGroupRepository {
                ownerId: ownerId,
           });
      }
+
+     async getList({ limit, offset, name, userId }: any) {
+          let query = db.orm.public.ChatGroups;
+
+          query.where((row) => {
+               return row.chatGroupMembers.some({ userId: userId });
+          });
+
+          if (name) {
+               query = query.where((a) => {
+                    return a.name.ilike(`%${name}%`);
+               });
+          }
+
+          const result = await query
+               .limit(limit)
+               .offset(offset)
+               .orderBy((a) => {
+                    return a.createdAt.desc();
+               })
+               .all();
+
+          return result;
+     }
+
+     async count({ name, userId }: any) {
+          let query = db.orm.public.ChatGroups;
+
+          query.where((row) => {
+               return row.chatGroupMembers.some({ userId: userId });
+          });
+
+          if (name) {
+               query = query.where((a) => {
+                    return a.name.ilike(`%${name}%`);
+               });
+          }
+
+          const result = await query.aggregate((a) => {
+               return {
+                    total: a.count(),
+               };
+          });
+
+          return result.total;
+     }
 }

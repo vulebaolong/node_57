@@ -14,6 +14,7 @@ import { UserModule } from './modules-api/user/user.module.js';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'node:path';
 import { SocketModule } from './modules-system/socket/socket.module.js';
+import { ChatGroupModule } from './modules-api/chat-group/chat-group.module.js';
 
 @Module({
      imports: [
@@ -36,6 +37,7 @@ import { SocketModule } from './modules-system/socket/socket.module.js';
           TokenModule,
           UserModule,
           SocketModule,
+          ChatGroupModule,
      ],
      controllers: [AppController],
      providers: [AppService, ResponseSucccessInterceptor, LogApiInterceptor, AuthGuard, HttpExceptionFilter],

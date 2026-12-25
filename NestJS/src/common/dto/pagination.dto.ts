@@ -5,6 +5,6 @@ export class PaginationDto {
      page: number = 1;
 
      @Min(1)
-     @Max(500)
+     @Max(99999)
      pageSize: number = 3;
 }
